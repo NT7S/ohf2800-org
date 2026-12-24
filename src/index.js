@@ -12,6 +12,7 @@ import { FALLBACK_RELEASE, formatReleasePayload, selectLatestPublicRelease } fro
 
 const RELEASE_CACHE_TTL_SEC = 600; // 10 minutes
 const FALLBACK_ASSET_TTL_SEC = 86400; // 24 hours edge cache
+const FALLBACK_ASSET_REV = "v0.6.1-2";
 const SPA_ROUTES = new Set(["/download", "/frequencies", "/specs", "/docs"]);
 
 // Allowlisted large static assets that can be edge-cached from the site repo
@@ -20,11 +21,14 @@ const FALLBACK_ASSET_MAP = new Map([
   ["/sandbox/", "public/sandbox/index.html"],
   ["/sandbox/index.html", "public/sandbox/index.html"],
   ["/images/gui-overview.webp", "public/images/gui-overview.webp"],
+  ["/images/gui-deep-snr.webp", "public/images/gui-deep-snr.webp"],
+  ["/images/gui-band-advisor.webp", "public/images/gui-band-advisor.webp"],
   ["/images/gui-rapid-qso.webp", "public/images/gui-rapid-qso.webp"],
   ["/images/gui-winlink.webp", "public/images/gui-winlink.webp"],
   ["/images/gui-setup.webp", "public/images/gui-setup.webp"],
   ["/images/gui-roundtable.webp", "public/images/gui-roundtable.webp"],
   ["/images/tui-chat-files.webp", "public/images/tui-chat-files.webp"],
+  ["/images/tui-deep-snr.webp", "public/images/tui-deep-snr.webp"],
   ["/images/tui-roundtable.webp", "public/images/tui-roundtable.webp"],
   ["/images/og-card.jpg", "public/images/og-card.jpg"],
 ]);
@@ -138,7 +142,7 @@ async function fetchFallbackAsset(pathname, env, ctx) {
   if (!repoPath) return null;
 
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const cacheKey = new Request(`https://ohf2800.org/__fallback${pathname}`);
+  const cacheKey = new Request(`https://ohf2800.org/__fallback${pathname}?rev=${FALLBACK_ASSET_REV}`);
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
