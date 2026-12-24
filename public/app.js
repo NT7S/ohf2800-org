@@ -16,8 +16,8 @@ const GALLERY_ITEMS = [
   {
     id: "gui-deep-snr",
     tab: "Deep-SNR (OHFD)",
-    src: "/images/gui-deep-snr.webp?v=061",
-    caption: "Deep-SNR (OHFD30 / OHFD60 / OHFD120) — Zoomed 200 Hz slow waterfall (0.78 Hz/bin) decoding asynchronous beacons, balloon telemetry (SondeHub), weather, and short text down to −28 dB SNR with zero clock sync and independent TX drive backoff.",
+    src: "/images/gui-deep-snr.webp?v=061b6",
+    caption: "Deep-SNR (OHFD30 / OHFD60 / OHFD120) — Zoomed 200 Hz slow waterfall (0.78 Hz/bin) decoding asynchronous beacons, balloon telemetry (SondeHub), weather, and short text down to −28 dB SNR, with independent TX drive backoff and attended repeating TX sequencer (tier cycling, PA cool-down, jitter, spread offset & power stepping).",
   },
   {
     id: "gui-band-advisor",
@@ -58,8 +58,8 @@ const GALLERY_ITEMS = [
   {
     id: "tui-deep-snr",
     tab: "TUI: Deep-SNR",
-    src: "/images/tui-deep-snr.webp?v=061",
-    caption: "ohf-tui Tab 7: Deep-SNR (OHFD) — Live Unicode slow waterfall, independent TX drive backoff, and OHFD30/60/120 decodes over a plain SSH session on a Raspberry Pi.",
+    src: "/images/tui-deep-snr.webp?v=061b6",
+    caption: "ohf-tui Tab 7: Deep-SNR (OHFD) — Live Unicode slow waterfall, independent TX drive backoff, attended repeating TX sequencer ([r]×2 or /ohfd repeat), and OHFD30/60/120 decodes over a plain SSH session on a Raspberry Pi.",
   },
   {
     id: "tui-roundtable",

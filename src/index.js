@@ -12,7 +12,7 @@ import { FALLBACK_RELEASE, formatReleasePayload, selectLatestPublicRelease } fro
 
 const RELEASE_CACHE_TTL_SEC = 600; // 10 minutes
 const FALLBACK_ASSET_TTL_SEC = 86400; // 24 hours edge cache
-const FALLBACK_ASSET_REV = "v0.6.1-2";
+const FALLBACK_ASSET_REV = "v0.6.1-3";
 const SPA_ROUTES = new Set(["/download", "/frequencies", "/specs", "/docs"]);
 
 // Allowlisted large static assets that can be edge-cached from the site repo
