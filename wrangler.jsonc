@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ohf2800-org",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "ohf2800.org", "custom_domain": true },
+    { "pattern": "www.ohf2800.org", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.25
+    }
+  },
+  "vars": {
+    "PRIMARY_HOST": "ohf2800.org",
+    "GITHUB_REPO": "NT7S/open-hf-2800"
+  }
+}

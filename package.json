@@ -1,0 +1,11 @@
+{
+  "name": "ohf2800-org",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Official project website for open-hf-2800 (https://ohf2800.org)",
+  "scripts": {
+    "test": "node --test test/worker.test.mjs",
+    "check": "node --check src/index.js && node --check src/release.js && node --check public/app.js && node --check public/bandplans.js"
+  }
+}

@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>open-hf-2800 — Open-Source 2.8 kHz HF Data Modem (ohf2800.org)</title>
+  <meta name="description" content="Open-source (MIT) cross-platform HF data modem engineered for the 2.8 kHz FCC bandwidth limit. Up to 10.5 kbps PHY on 100 W Class AB SSB rigs, 500 Hz narrowband, and −28 dB OHFD deep-SNR beacons with zero clock sync." />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="open-hf-2800" />
+  <meta property="og:title" content="open-hf-2800 — Open-Source 2.8 kHz HF Data Modem" />
+  <meta property="og:description" content="Up to 10.5 kbps PHY on standard 100 W SSB rigs, 500 Hz narrowband, and −28 dB OHFD beacons. Native Rust GUI, TUI &amp; Winlink TNC for Windows, Linux, macOS &amp; Raspberry Pi." />
+  <meta property="og:url" content="https://ohf2800.org/" />
+  <meta property="og:image" content="https://ohf2800.org/images/og-card.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@NT7S_Jason" />
+  <meta name="twitter:title" content="open-hf-2800 — Open-Source 2.8 kHz HF Data Modem" />
+  <meta name="twitter:description" content="Open-source (MIT) HF data modem for the 2.8 kHz Part 97 limit. Up to 10.5 kbps PHY, −28 dB OHFD beacons, zero clock sync. Public beta now available." />
+  <meta name="twitter:image" content="https://ohf2800.org/images/og-card.jpg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a class="site-brand" href="/" data-route="overview">
+      <img src="/images/logo.webp" alt="" width="22" height="22" />
+      <span>open-hf-2800</span>
+      <span class="pill">BETA</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" data-route="overview" class="active">Overview</a>
+      <a href="/download" data-route="download">Download</a>
+      <a href="/frequencies" data-route="frequencies">Frequencies</a>
+      <a href="/specs" data-route="specs">Open Spec</a>
+      <a href="/sandbox/">DSP Sandbox</a>
+      <a href="/docs" data-route="docs">Docs</a>
+    </div>
+    <div class="nav-right">
+      <a class="ohfd-pill" id="ohfd-live-pill" href="https://ohfd.org" target="_blank" rel="noopener" title="Live OHFD skimmer directory &amp; WASM TX hub">
+        <span class="dot online"></span>
+        <span id="ohfd-pill-text">OHFD Live &rarr;</span>
+      </a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span class="dot amber"></span>
+        <span id="hero-eyebrow-text">Public Beta &middot; MIT Open Source &middot; 47 CFR &sect; 97.307(f)(3)</span>
+      </div>
+      <h1 id="hero-title">Open-Source High-Speed HF Data &mdash; Built for Real 100 W SSB Rigs.</h1>
+      <p class="hero-lead" id="hero-sub">
+        <strong>open-hf-2800</strong> is an MIT-licensed, cross-platform HF digital modem engineered from scratch for the 2.8 kHz bandwidth limit &mdash; delivering up to <strong>10.5 kbps PHY burst</strong> (~6.5&ndash;7.5 kbps sustained L2) on stock Class AB transceivers, 500 Hz narrowband gears down to <strong>80 bps</strong>, and <strong>&minus;28 dB OHFD</strong> weak-signal beacons with <strong>zero NTP/GPS clock sync</strong>.
+      </p>
+      <div class="hero-actions" id="hero-actions">
+        <a class="btn primary" id="hero-dl-btn" href="/download" data-route="download">Download Latest Beta &rarr;</a>
+        <a class="btn subtle" href="/sandbox/">Try Browser DSP Sandbox &rarr;</a>
+        <a class="btn" href="https://ohfd.org" target="_blank" rel="noopener">OHFD Live Skimmers (ohfd.org)</a>
+        <a class="btn" href="https://github.com/NT7S/open-hf-2800" target="_blank" rel="noopener">GitHub Repository</a>
+      </div>
+
+      <div class="metrics-bar" id="hero-metrics">
+        <div class="metric-box">
+          <div class="metric-val accent">10.5 kbps</div>
+          <div class="metric-label">Peak PHY burst in 2.8 kHz (G7, 128-APSK)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val ok">2,592&ndash;2,696 Hz</div>
+          <div class="metric-label">Bench-verified 26 dB BW on IC-7300 &amp; IC-705</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">80 bps / &minus;28 dB</div>
+          <div class="metric-label">500 Hz narrow floor (G0) &amp; OHFD120 beacons</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">Zero Clock Sync</div>
+          <div class="metric-label">Fully asynchronous &mdash; no NTP or GPS required</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <section id="view-overview" class="view active">
+      <div class="card beta-banner">
+        <div class="card-header" style="margin-bottom:0.4rem;">
+          <h2>Public Beta &mdash; On-Air Testers Wanted</h2>
+          <span class="tag beta" id="beta-version-tag">v0.6.1-beta.5</span>
+        </div>
+        <p class="small" style="margin:0;">
+          <code>open-hf-2800</code> is in active <strong>public beta</strong> with native Rust installers for Windows, Debian/Ubuntu, Arch/Omarchy, Raspberry Pi ARM64, and macOS Apple Silicon (including one-click SHA-256 verified in-app updates). On-air reports from <strong>Yaesu, Kenwood, Elecraft, FlexRadio, Hermes-Lite 2 / ANAN, and Raspberry Pi 4/5</strong> stations are especially welcome &mdash; click <em>Report &rarr; Export Diagnostics .zip</em> right inside <code>ohf-gui</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Native Desktop GUI &amp; Terminal UI</h2>
+          <span class="small muted">Compiled Rust (<code>egui</code>/<code>wgpu</code> + <code>ratatui</code>) &mdash; click any screenshot to zoom</span>
+        </div>
+        <div class="chip-row" id="gallery-tabs"></div>
+        <div class="gallery-stage">
+          <img id="gallery-img" src="/images/gui-overview.webp" alt="open-hf-2800 native desktop GUI" loading="eager" />
+          <div class="gallery-caption" id="gallery-caption"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Why open-hf-2800?</h2>
+          <a class="btn tiny subtle" href="/sandbox/">Hear UW-SC-FDE vs. OFDM in Sandbox &rarr;</a>
+        </div>
+        <div class="grid-3">
+          <div class="sub-card">
+            <h3>Low-PAPR Single-Carrier + APSK</h3>
+            <p class="small muted">Multi-carrier OFDM has high Peak-to-Average Power Ratio, forcing a stock 100 W Class AB SSB rig to back down hard or splatter past 2.8 kHz. <code>UW-SC-FDE</code> with concentric <strong>APSK</strong> keeps PAPR low (~2&times; more clean average RF watts) while still equalizing HF multipath notches in the frequency domain, plus QRN blanking and automatic blind 50/60 Hz hum cancellation.</p>
+          </div>
+          <div class="sub-card">
+            <h3>Closed-Loop Adaptive Gearbox &amp; OHFD</h3>
+            <p class="small muted">Frozen QC-LDPC codes with Type-II Incremental Redundancy HARQ shift smoothly from <strong><code>G7</code> (10,500 bps)</strong> down to <strong><code>G0</code> (80 bps in 500 Hz)</strong>, plus three 500 Hz narrowband gears (<code>N1</code>&ndash;<code>N3</code>, 240&ndash;720 bps) and asynchronous <strong><code>OHFD30/60/120</code></strong> beacons down to &minus;28 dB SNR in a dedicated 2500&ndash;2700 Hz sub-band.</p>
+          </div>
+          <div class="sub-card">
+            <h3>Bench-Verified Part 97 Compliance</h3>
+            <p class="small muted">Measured on real IC-7300 and IC-705 transceivers with a Rigol DSA815 and direct-sampling RX across 160m&ndash;10m: <strong>2,592&ndash;2,696 Hz</strong> 26 dB bandwidth (limit 2,800 Hz) and <strong>&minus;101 to &minus;107 dBc/Hz</strong> at &plusmn;10 kHz. Peers return your live transmitter EVM in every <code>SACK</code> (<code>TX CHECK</code>) &mdash; clean linearity verified without a spectrum analyzer.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>How open-hf-2800 Fits the HF Data Landscape (Feature Overview)</h2>
+          <span class="small muted">Architectural &amp; capability matrix</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="col-ohf">open-hf-2800 (Beta)</th>
+                <th>VARA HF</th>
+                <th>ARDOP</th>
+                <th>FreeDATA</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>License &amp; Open Spec</strong></td>
+                <td class="col-ohf"><span class="tag ok">MIT Open Source</span> &middot; Full &sect;&nbsp;97.309(a)(4) spec &amp; vectors</td>
+                <td>Closed-source proprietary (paid license for full speed)</td>
+                <td>Open source (BSD / GPL variants)</td>
+                <td>Open source (GPLv3)</td>
+              </tr>
+              <tr>
+                <td><strong>Native Platforms</strong></td>
+                <td class="col-ohf">Windows, Linux x86_64, Arch, Raspberry Pi ARM64, macOS</td>
+                <td>Windows native (Wine / Box86 on Linux/macOS)</td>
+                <td>Windows, Linux, macOS, Pi</td>
+                <td>Windows, Linux, macOS, Pi</td>
+              </tr>
+              <tr>
+                <td><strong>Waveform &amp; PA Friendliness</strong></td>
+                <td class="col-ohf">Single-carrier <code>UW-SC-FDE</code> + APSK (low PAPR) + 8-FSK OHFD</td>
+                <td>OFDM (adaptive carriers / QAM)</td>
+                <td>4FSK / PSK / QAM multi-carrier</td>
+                <td>OFDM (Codec2 FreeDV data modes)</td>
+              </tr>
+              <tr>
+                <td><strong>Bandwidth Modes</strong></td>
+                <td class="col-ohf">2.8 kHz Wide + 500 Hz Narrow (4 slots) + 200 Hz OHFD sub-band</td>
+                <td>500 Hz, 2.3 kHz, 2.75 kHz</td>
+                <td>200 Hz, 500 Hz, 1 kHz, 2 kHz</td>
+                <td>500 Hz, 1.7 kHz, 2.4 kHz</td>
+              </tr>
+              <tr>
+                <td><strong>Clock / NTP Sync</strong></td>
+                <td class="col-ohf">None (100% asynchronous, including OHFD beacons)</td>
+                <td>None (asynchronous)</td>
+                <td>None (asynchronous)</td>
+                <td>None (asynchronous)</td>
+              </tr>
+              <tr>
+                <td><strong>Winlink / Pat &amp; KISS</strong></td>
+                <td class="col-ohf">Built-in VARA-compatible TCP TNC (<code>:8300/:8301</code>) + KISS (<code>:8100</code>)</td>
+                <td>Native Winlink / Pat TNC (<code>:8300/:8301</code>)</td>
+                <td>Native Winlink / Pat TNC</td>
+                <td>Own ARQ chat / email client</td>
+              </tr>
+              <tr>
+                <td><strong>Built-In Operator Apps</strong></td>
+                <td class="col-ohf">Native GPU GUI + SSH-friendly TUI (Chat, Files, Rapid QSO, QSL Studio, Roundtable, Bulletins, Coord QSY)</td>
+                <td>External apps (VarAC, Winlink Express, Pat)</td>
+                <td>External apps (Pat, Winlink Express, gARIM)</td>
+                <td>Electron/Web GUI (Chat, Messages, Files)</td>
+              </tr>
+              <tr>
+                <td><strong>Deep-SNR Beacons &amp; Telemetry</strong></td>
+                <td class="col-ohf">Built-in <code>OHFD30/60/120</code> + APRS-IS / SondeHub / PSKReporter + Arduino/Si5351 TX</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>Ping / beacon frames</td>
+              </tr>
+              <tr>
+                <td><strong>Embeddable C Library</strong></td>
+                <td class="col-ohf"><code>libohf</code> + <code>ohf.h</code> C99/C++11 SDK on every release</td>
+                <td>TCP API only</td>
+                <td>TCP / serial TNC</td>
+                <td>Python/C daemon API</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin:0.65rem 0 0;">
+          <em>Note:</em> This table focuses on architecture and features rather than head-to-head throughput claims. Controlled on-air benchmark comparisons will be added after broader multi-path field burn-in during the public beta.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Complete Modular Ecosystem</h2>
+          <a class="btn tiny" href="/docs" data-route="docs">Browse All Guides &rarr;</a>
+        </div>
+        <div class="grid-4">
+          <div class="sub-card">
+            <h3>Desktop GUI &amp; TUI</h3>
+            <p class="small muted"><code>ohf-gui</code> (30&ndash;144 Hz GPU waterfall, constellation, live <code>H(f)</code> coaching, regional bandplans, Auto-CQ, QSL Studio, Coord QSY) and <code>ohf-tui</code> for SSH / Raspberry Pi stations.</p>
+          </div>
+          <div class="sub-card">
+            <h3>Headless TNC Daemon</h3>
+            <p class="small muted"><code>ohf-modemd</code> runs standalone or under <code>systemd</code> with AVX2/NEON SIMD, <code>fix11</code> busy detector, VARA-compatible Winlink/Pat TCP (<code>:8300/:8301</code>), and KISS (<code>:8100</code>).</p>
+          </div>
+          <div class="sub-card">
+            <h3>OHFD Deep-SNR Hub</h3>
+            <p class="small muted">Standalone <code>ohfd-decode</code> skimmer for KiwiSDR / KA9Q-radio / RTL-SDR, <code>JTEncode v1.6.0</code> Arduino+Si5351 TX, and the live directory &amp; browser WASM generator at <a href="https://ohfd.org" target="_blank" rel="noopener">ohfd.org</a>.</p>
+          </div>
+          <div class="sub-card">
+            <h3>C ABI SDK &amp; Bench</h3>
+            <p class="small muted">Embed L1 PHY + L2 ARQ into C, C++, Go, or SDR apps with <code>libohf</code> + <code>ohf.h</code>, and grade real QSOs against Shannon &amp; Genie-L2 capacity using <code>ohf-scorecard</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Community, Beta Feedback &amp; Support</h2>
+          <span class="small muted">MIT Open Source &mdash; created by Jason Milldrum (NT7S)</span>
+        </div>
+        <div class="grid-3">
+          <div class="sub-card">
+            <h3>GitHub Issues &amp; Discussions</h3>
+            <p class="small muted">Report bugs, share on-air QSO diagnostics (<code>ohf-report-*.zip</code>), request rig profiles, or contribute PRs.</p>
+            <p style="margin-top:auto;padding-top:0.4rem;">
+              <a class="btn tiny subtle" href="https://github.com/NT7S/open-hf-2800/issues" target="_blank" rel="noopener">Open Issues / Reports &rarr;</a>
+            </p>
+          </div>
+          <div class="sub-card">
+            <h3>Updates on X (<code>@NT7S_Jason</code>)</h3>
+            <p class="small muted">Follow development updates, bench spectrum plots, release notes, and coordinated beta on-air tests.</p>
+            <p style="margin-top:auto;padding-top:0.4rem;">
+              <a class="btn tiny subtle" href="https://x.com/NT7S_Jason" target="_blank" rel="noopener">@NT7S_Jason on X &rarr;</a>
+            </p>
+          </div>
+          <div class="sub-card" id="community-chat-slot">
+            <h3>Live Operator Chat <span class="tag beta" style="margin-left:0.3rem;">Planned</span></h3>
+            <p class="small muted">A dedicated Matrix / Element chat room for live beta testing, QSO skeds, and troubleshooting is planned &mdash; check back here or follow <code>@NT7S_Jason</code> for the invite link.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DOWNLOAD ==================== -->
+    <section id="view-download" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Latest Public Beta Release</h2>
+          <div class="chip-row">
+            <span class="tag beta" id="dl-tag">Loading...</span>
+            <span class="small muted mono" id="dl-date"></span>
+          </div>
+        </div>
+        <p class="small muted" style="margin:0 0 0.75rem;">
+          Every native package bundles <strong><code>ohf-gui</code></strong>, <strong><code>ohf-tui</code></strong>, <strong><code>ohf-modemd</code></strong>, and <strong><code>ohfd-decode</code></strong> with zero Python, NumPy, PortAudio, or Rust dependencies &mdash; plus one-click SHA-256 verified in-app updates.
+        </p>
+        <div class="dl-buttons" id="dl-top-links">
+          <a class="btn subtle" id="dl-release-notes" href="https://github.com/NT7S/open-hf-2800/releases" target="_blank" rel="noopener">Release Notes on GitHub &rarr;</a>
+          <a class="btn" id="dl-sha256" href="https://github.com/NT7S/open-hf-2800/releases" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+        </div>
+      </div>
+
+      <div id="dl-detected-wrap"></div>
+
+      <div class="grid-2" id="dl-platforms-grid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>C ABI SDK (<code>libohf</code> + <code>ohf.h</code>)</h2>
+            <a class="btn tiny" href="/specs" data-route="specs">Embedding Guide &rarr;</a>
+          </div>
+          <p class="small muted" style="margin:0 0 0.65rem;">Self-contained C99/C++11 shared &amp; static libraries with pkg-config metadata for integrating L1 PHY, streaming detector, and Layer 2 ARQ into third-party apps.</p>
+          <div class="dl-buttons" id="dl-sdk-buttons"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Build from Source (Rust 1.95+)</h2>
+            <a class="btn tiny" href="https://github.com/NT7S/open-hf-2800#building-from-source-developers" target="_blank" rel="noopener">Full Build Notes &rarr;</a>
+          </div>
+          <pre class="code-block">git clone https://github.com/NT7S/open-hf-2800.git
+cd open-hf-2800/native
+cargo build --release --locked -p ohf-gui -p ohf-tui -p ohf-modemd
+# Optional standalone skimmer CLI (zero audio/GUI deps):
+cargo build --release --locked -p ohf-decode</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FREQUENCIES ==================== -->
+    <section id="view-frequencies" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Regional Bandplan Profiles &amp; Calling Frequencies</h2>
+          <div class="chip-row" id="freq-mode-filters">
+            <button class="chip active" data-fmode="all">All Modes</button>
+            <button class="chip" data-fmode="wide">Wide (2.8 / 2.7 kHz)</button>
+            <button class="chip" data-fmode="narrow">Narrow (500 Hz) + OHFD</button>
+          </div>
+        </div>
+        <p class="small muted" style="margin:0 0 0.75rem;">
+          <code>open-hf-2800</code> ships with verified regional TOML profiles (auto-selected by callsign prefix in Setup). Wide (2.8 kHz) and Narrow+OHFD (500 Hz slots + 2500&ndash;2700 Hz <code>OHFD30/60/120</code> sub-band) calling frequencies are split so high-speed wide traffic never wipes out weak-signal beacons.
+        </p>
+        <div class="chip-row" id="profile-tabs" style="margin-bottom:0.85rem;"></div>
+        <div class="sub-card" style="margin-bottom:0.9rem;" id="profile-meta"></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Band / Preset</th>
+                <th>Mode</th>
+                <th>USB-DATA Dial</th>
+                <th>OHFD Center (+2.6 kHz)</th>
+                <th>Notes</th>
+                <th>Copy</th>
+              </tr>
+            </thead>
+            <tbody id="freq-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: OPEN SPEC & COMPLIANCE ==================== -->
+    <section id="view-specs" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Normative Open Specification (47 CFR &sect; 97.309(a)(4))</h2>
+          <a class="btn tiny primary" href="https://github.com/NT7S/open-hf-2800/tree/main/spec" target="_blank" rel="noopener">Browse spec/ on GitHub &rarr;</a>
+        </div>
+        <p class="small muted" style="margin:0 0 0.85rem;">
+          All over-the-air waveforms, FEC matrices, constellations, framing, and ARQ state machines are publicly documented under the MIT license with CI-locked machine-readable JSON tables, golden conformance vectors, and a zero-dependency clean-room verifier.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Scope</th>
+                <th>Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono"><strong>OHF-001</strong></td>
+                <td>Layer 1 Wire v2 (<code>0x42</code>) PHY: <code>UW-SC-FDE</code>, concentric APSK constellations, frozen QC-LDPC codes, IR-HARQ, Micro-Beacons &amp; CW ID</td>
+                <td><a href="https://github.com/NT7S/open-hf-2800/blob/main/spec/OHF-001-l1-phy-wire-v2.md" target="_blank" rel="noopener">OHF-001-l1-phy-wire-v2.md</a></td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>OHF-002</strong></td>
+                <td>Deep-SNR <code>OHFD30</code> / <code>OHFD60</code> / <code>OHFD120</code> bit-level specification, 8-FSK timing, CRC/LDPC &amp; 8 typed telemetry schemas</td>
+                <td><a href="https://github.com/NT7S/open-hf-2800/blob/main/spec/OHF-002-ohfd-deep-snr.md" target="_blank" rel="noopener">OHF-002-ohfd-deep-snr.md</a></td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>OHF-003</strong></td>
+                <td>Layer 2 Wire v2 (<code>0x32</code>) framing, selective ACK (<code>SACK</code>), <code>DATA_BURST</code> aggregation, CBOR payloads, NAV/CSMA MAC, <code>#TALKGROUP</code> &amp; Coordinated QSY</td>
+                <td><a href="https://github.com/NT7S/open-hf-2800/blob/main/spec/OHF-003-l2-link-protocol.md" target="_blank" rel="noopener">OHF-003-l2-link-protocol.md</a></td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>OHF-004</strong></td>
+                <td>Conformance profiles, machine-readable JSON tables (<code>spec/tables/</code>), golden vectors (<code>spec/vectors/</code>), and clean-room Python verifier</td>
+                <td><a href="https://github.com/NT7S/open-hf-2800/blob/main/spec/OHF-004-conformance-and-vectors.md" target="_blank" rel="noopener">OHF-004-conformance-and-vectors.md</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Bench-Verified Part 97 RF Compliance (IC-7300 &amp; IC-705)</h2>
+          <a class="btn tiny subtle" href="https://github.com/NT7S/open-hf-2800/blob/main/docs/14-part97-spectrum-compliance.md" target="_blank" rel="noopener">Full Compliance Report &rarr;</a>
+        </div>
+        <p class="small muted" style="margin:0 0 0.85rem;">
+          Measured into a 50 &Omega; dummy load via a 20 dB coupler, 40 dB of precision pads, a Rigol DSA815 spectrum analyzer, and a stepped AGC-off IC-705 direct-sampling receiver out to &plusmn;30 kHz.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric &amp; Rule</th>
+                <th>Measured Result</th>
+                <th>Limit / Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Wide 26 dB Bandwidth</strong> (<code>G1</code>&ndash;<code>G7</code>, &sect;&nbsp;97.307(f)(3))</td>
+                <td class="mono">2,631&ndash;2,696 Hz (IC-7300) &middot; 2,592&ndash;2,593 Hz (IC-705) across 160m&ndash;10m</td>
+                <td class="mono">&le; 2,800 Hz</td>
+              </tr>
+              <tr>
+                <td><strong>Narrow 26 dB Bandwidth</strong> (<code>G0</code>, <code>N1</code>&ndash;<code>N3</code>, &sect;&nbsp;97.221(c)(2))</td>
+                <td class="mono">446 Hz (G0) &middot; 450&ndash;454 Hz (N3) at 45&ndash;100 W PEP</td>
+                <td class="mono">&le; 500 Hz</td>
+              </tr>
+              <tr>
+                <td><strong>Far-Out Spurious Domain</strong> (&plusmn;10 kHz, &sect;&nbsp;97.307(d))</td>
+                <td class="mono">&minus;101 to &minus;107 dBc/Hz; worst discrete peak &minus;78.7 dBc @ 100 W (&minus;82.9 dBc @ 45 W)</td>
+                <td class="mono">&le; &minus;43 dBc</td>
+              </tr>
+              <tr>
+                <td><strong>Harmonic Suppression</strong> (80m, 20m, 10m)</td>
+                <td class="mono">&ge; 56 dB down across all tested bands</td>
+                <td class="mono">&ge; 43 dB down</td>
+              </tr>
+              <tr>
+                <td><strong>Live Operator Self-Check</strong> (<code>TX CHECK</code> EVM)</td>
+                <td>Peers report your received EVM in every <code>SACK</code>; <strong>&le; &minus;26 dB EVM</strong> (<code>TX CLEAN</code>) proves linear operation inside 2.8 kHz with margin.</td>
+                <td class="mono">&le; &minus;26 dB EVM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>C ABI Embedding SDK (<code>libohf</code>)</h2>
+          <p class="small muted">Embed the native Rust L1 PHY, streaming detector, <code>fix11</code> busy detector, and callback-driven Layer 2 ARQ engine into C, C++, Go, Python, or SDR suites with zero audio/GUI dependencies.</p>
+          <pre class="code-block">#include "ohf.h"
+// Prebuilt archives for Windows, Linux x86_64/ARM64 &amp; macOS
+// on every GitHub release, or build standalone:
+// cargo build --release --locked -p ohf-ffi</pre>
+          <p style="margin-top:0.7rem;">
+            <a class="btn tiny subtle" href="https://github.com/NT7S/open-hf-2800/blob/main/docs/20-c-abi-embedding.md" target="_blank" rel="noopener">C ABI Embedding Guide &rarr;</a>
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Gap-to-Capacity Grader (<code>ohf-scorecard</code>)</h2>
+          <p class="small muted">Virtual-time Watterson HF simulator, passive ZC-UW WAV channel sounder, and 4-rung QSO grader comparing real on-air transfers (<code>ohf-report-*.zip</code>) against Shannon fading capacity, Genie-PHY, Genie-L2, and Digital Twin.</p>
+          <p style="margin-top:0.7rem;">
+            <a class="btn tiny subtle" href="https://github.com/NT7S/open-hf-2800/blob/main/docs/18-channel-benchmark-and-scorecard-guide.md" target="_blank" rel="noopener">Scorecard Guide</a>
+            <a class="btn tiny" href="https://github.com/NT7S/open-hf-2800/blob/main/docs/19-gap-to-capacity-white-paper.md" target="_blank" rel="noopener">White Paper (docs/19)</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: DOCS ==================== -->
+    <section id="view-docs" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Operator &amp; Setup Guides</h2>
+          <ul class="doc-list small">
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/16-gui-operator-guide.md" target="_blank" rel="noopener">GUI &amp; TUI Operator Guide (docs/16)</a>
+              <div class="muted">Complete walkthrough: Setup, Bandplan Profiles, Waterfall/Constellation, Chat &amp; Files, Coord QSY, Auto-CQ, QSL Studio, Rapid QSO, Roundtable &amp; Winlink/Pat.</div>
+            </li>
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/WINDOWS.md" target="_blank" rel="noopener">Windows 10/11 Setup Guide (WINDOWS.md)</a>
+              <div class="muted">Per-user installer, Zero-ALC audio calibration, bundled Hamlib <code>rigctld</code>, and <code>ohf-tui.exe</code>.</div>
+            </li>
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/08-operator-setup-guide.md" target="_blank" rel="noopener">Transceiver Checklist &amp; Headless TNC Guide (docs/08)</a>
+              <div class="muted">Rig menu checklist, CLI <code>ohf-modemd</code> flags, Pat P2P email, and multi-profile frequencies.</div>
+            </li>
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/05-average-ham-primer.md" target="_blank" rel="noopener">Everyday Ham Primer (docs/05)</a>
+              <div class="muted">Plain-English introduction to how <code>open-hf-2800</code> works on HF bands.</div>
+            </li>
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/17-qsl-templates-and-agent-guide.md" target="_blank" rel="noopener">ASCII QSL Card Studio Guide (docs/17)</a>
+              <div class="muted">Designing custom live-filled <code>{{TAG:width}}</code> ASCII QSL cards sent over HF.</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>OHFD Deep-SNR, Hardware &amp; Research</h2>
+          <ul class="doc-list small">
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/21-ohfd-deep-snr-and-igate-guide.md" target="_blank" rel="noopener">OHFD Deep-SNR &amp; iGate Guide (docs/21)</a>
+              <div class="muted">OHFD30/60/120 waveform, 8 telemetry schemas, APRS-IS / SondeHub / PSKReporter fan-out, and MCU TX.</div>
+            </li>
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/22-ohfd-skimmer-guide.md" target="_blank" rel="noopener">Headless OHFD Skimmer Guide (docs/22)</a>
+              <div class="muted">Running <code>ohfd-decode</code> with KiwiSDR, KA9Q-radio, RTL-SDR, and <a href="https://ohfd.org/start" target="_blank" rel="noopener">ohfd.org</a>.</div>
+            </li>
+            <li>
+              <a href="https://github.com/etherkit/JTEncode/releases/tag/v1.6.0" target="_blank" rel="noopener">Etherkit JTEncode v1.6.0 (Arduino + Si5351)</a>
+              <div class="muted">Low-memory C++ encoder for OHFD30/60/120 MEPTs &amp; telemetry transmitters (~126 B stack).</div>
+            </li>
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/02-architecture-plan.md" target="_blank" rel="noopener">Architecture Plan &amp; Design Rationale (docs/02 &amp; docs/04)</a>
+              <div class="muted">PHY/MAC architecture, trade-offs, and why UW-SC-FDE + APSK beat OFDM on Class AB PAs.</div>
+            </li>
+            <li>
+              <a href="https://github.com/NT7S/open-hf-2800/blob/main/docs/15-daemon-ipc-and-telemetry.md" target="_blank" rel="noopener">Daemon IPC &amp; OHFT Telemetry Spec (docs/15)</a>
+              <div class="muted">JSON-lines control API (<code>:7350</code>) and high-refresh binary waterfall stream (<code>:7351</code>).</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Sending Beta Feedback &amp; Diagnostics</h2>
+          <a class="btn tiny primary" href="https://github.com/NT7S/open-hf-2800/issues/new" target="_blank" rel="noopener">Open GitHub Issue &rarr;</a>
+        </div>
+        <p class="small muted" style="margin:0;">
+          In <code>ohf-gui</code>, click <strong>Report</strong> (top-right) &rarr; <strong>Export Diagnostics .zip</strong> to bundle your session logs, modem version, and configuration (with secrets redacted) into an <code>ohf-report-*.zip</code> archive. Attach it to a GitHub issue, or pass <code>--log-dir ./ohf_logs --save-failed-wavs</code> on headless <code>ohf-modemd</code>. You can also opt in to <strong>ML Training Data</strong> (off by default in Setup) to help train future adaptive gearbox and busy-detector models.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Full-size screenshot preview">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <footer>
+    <strong>open-hf-2800</strong> (Public Beta &middot; MIT License) &mdash;
+    <a href="https://github.com/NT7S/open-hf-2800" target="_blank" rel="noopener">GitHub</a> &bull;
+    <a href="https://ohfd.org" target="_blank" rel="noopener">OHFD Live (ohfd.org)</a> &bull;
+    <a href="https://x.com/NT7S_Jason" target="_blank" rel="noopener">@NT7S_Jason on X</a> &bull;
+    <a href="https://github.com/NT7S/ohf2800-org" target="_blank" rel="noopener">Site Source</a>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

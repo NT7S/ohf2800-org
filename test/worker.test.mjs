@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { BANDPLANS } from "../public/bandplans.js";
+import { FALLBACK_RELEASE, formatReleasePayload, selectLatestPublicRelease } from "../src/release.js";
+import worker from "../src/index.js";
+
+function createEnv(overrides = {}) {
+  return {
+    PRIMARY_HOST: "ohf2800.org",
+    GITHUB_REPO: "NT7S/open-hf-2800",
+    ASSETS: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        return new Response(`<html><body>ASSET:${u.pathname}</body></html>`, {
+          status: 200,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
+      },
+    },
+    ...overrides,
+  };
+}
+
+test("Worker: canonical redirects, SPA routes, CSP, and MIME inference", async () => {
+  const env = createEnv();
+
+  const wwwRes = await worker.fetch(new Request("https://www.ohf2800.org/download"), env);
+  assert.equal(wwwRes.status, 301);
+  assert.equal(wwwRes.headers.get("Location"), "https://ohf2800.org/download");
+
+  const sbRedir = await worker.fetch(new Request("https://ohf2800.org/sandbox"), env);
+  assert.equal(sbRedir.status, 301);
+  assert.equal(sbRedir.headers.get("Location"), "https://ohf2800.org/sandbox/");
+
+  const dlRes = await worker.fetch(new Request("https://ohf2800.org/download"), env);
+  assert.equal(dlRes.status, 200);
+  assert.equal(await dlRes.text(), "<html><body>ASSET:/</body></html>");
+  assert.match(dlRes.headers.get("Content-Security-Policy"), /connect-src 'self' https:\/\/ohfd\.org/);
+  assert.doesNotMatch(dlRes.headers.get("Content-Security-Policy"), /gstatic/);
+
+  const sbRes = await worker.fetch(new Request("https://ohf2800.org/sandbox/"), env);
+  assert.equal(sbRes.status, 200);
+  assert.match(sbRes.headers.get("Content-Security-Policy"), /https:\/\/www\.gstatic\.com/);
+
+  const health = await (await worker.fetch(new Request("https://ohf2800.org/api/health"), env)).json();
+  assert.equal(health.ok, true);
+  assert.equal(health.service, "ohf2800.org");
+
+  // Missing Content-Type fallback
+  const bareEnv = createEnv({
+    ASSETS: {
+      async fetch() {
+        return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 });
+      },
+    },
+  });
+  assert.equal(
+    (await worker.fetch(new Request("https://ohf2800.org/images/gui-overview.webp"), bareEnv)).headers.get("Content-Type"),
+    "image/webp"
+  );
+  assert.equal(
+    (await worker.fetch(new Request("https://ohf2800.org/images/og-card.jpg"), bareEnv)).headers.get("Content-Type"),
+    "image/jpeg"
+  );
+  assert.equal(
+    (await worker.fetch(new Request("https://ohf2800.org/favicon.png"), bareEnv)).headers.get("Content-Type"),
+    "image/png"
+  );
+});
+
+test("Release selector: skips drafts and preview-* tags and classifies all 5 platforms + SDKs", async () => {
+  const mockList = [
+    { tag_name: "preview-0.6.2-beta.1-1", draft: false, prerelease: true, assets: [] },
+    { tag_name: "v0.6.2-beta.1", draft: true, prerelease: true, assets: [] },
+    FALLBACK_RELEASE,
+  ];
+  const picked = selectLatestPublicRelease(mockList);
+  assert.equal(picked.tag_name, FALLBACK_RELEASE.tag_name);
+
+  const formatted = formatReleasePayload(picked, "github");
+  assert.equal(formatted.ok, true);
+  assert.equal(formatted.platforms.windows.length, 2);
+  assert.equal(formatted.platforms.linux_x86_64.length, 3);
+  assert.equal(formatted.platforms.arch.length, 1);
+  assert.equal(formatted.platforms.linux_arm64.length, 2);
+  assert.equal(formatted.platforms.macos.length, 2);
+  assert.equal(formatted.sdks.length, 4);
+  assert.equal(formatted.sha256.name, "SHA256SUMS.txt");
+
+  // Live Worker /api/latest-release falls back cleanly when upstream fails
+  const failEnv = createEnv({
+    FETCH_FN: async () => {
+      throw new Error("network down");
+    },
+  });
+  const res = await worker.fetch(new Request("https://ohf2800.org/api/latest-release"), failEnv);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.source, "fallback");
+  assert.equal(body.tag, FALLBACK_RELEASE.tag_name);
+
+  // Method check
+  const postRes = await worker.fetch(new Request("https://ohf2800.org/api/latest-release", { method: "POST" }), failEnv);
+  assert.equal(postRes.status, 405);
+});
+
+test("Bandplans: all 6 regional profiles exported with valid Wide & Narrow presets", () => {
+  assert.equal(BANDPLANS.length, 6);
+  const ids = BANDPLANS.map((p) => p.id);
+  assert.deepEqual(ids, ["us-fcc", "uk-rsgb", "iaru-r1", "iaru-r2", "iaru-r3", "unrestricted"]);
+  for (const p of BANDPLANS) {
+    assert.ok(p.calling.length >= 20, `${p.id} calling count=${p.calling.length}`);
+    assert.ok(p.calling.some((c) => c.mode === "wide"));
+    assert.ok(p.calling.some((c) => c.mode === "narrow"));
+  }
+});
