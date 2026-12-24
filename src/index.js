@@ -11,7 +11,23 @@
 import { FALLBACK_RELEASE, formatReleasePayload, selectLatestPublicRelease } from "./release.js";
 
 const RELEASE_CACHE_TTL_SEC = 600; // 10 minutes
+const FALLBACK_ASSET_TTL_SEC = 86400; // 24 hours edge cache
 const SPA_ROUTES = new Set(["/download", "/frequencies", "/specs", "/docs"]);
+
+// Allowlisted large static assets that can be edge-cached from the site repo
+// if a partial/MCP deploy uploaded only the core text assets.
+const FALLBACK_ASSET_MAP = new Map([
+  ["/sandbox/", "public/sandbox/index.html"],
+  ["/sandbox/index.html", "public/sandbox/index.html"],
+  ["/images/gui-overview.webp", "public/images/gui-overview.webp"],
+  ["/images/gui-rapid-qso.webp", "public/images/gui-rapid-qso.webp"],
+  ["/images/gui-winlink.webp", "public/images/gui-winlink.webp"],
+  ["/images/gui-setup.webp", "public/images/gui-setup.webp"],
+  ["/images/gui-roundtable.webp", "public/images/gui-roundtable.webp"],
+  ["/images/tui-chat-files.webp", "public/images/tui-chat-files.webp"],
+  ["/images/tui-roundtable.webp", "public/images/tui-roundtable.webp"],
+  ["/images/og-card.jpg", "public/images/og-card.jpg"],
+]);
 
 function inferContentType(pathname) {
   const lower = pathname.toLowerCase();
@@ -117,6 +133,45 @@ async function handleLatestRelease(request, env, ctx) {
   return response;
 }
 
+async function fetchFallbackAsset(pathname, env, ctx) {
+  const repoPath = FALLBACK_ASSET_MAP.get(pathname);
+  if (!repoPath) return null;
+
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const cacheKey = new Request(`https://ohf2800.org/__fallback${pathname}`);
+  if (cache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
+
+  const siteRepo = env.SITE_REPO || "NT7S/ohf2800-org";
+  const rawUrl = `https://raw.githubusercontent.com/${siteRepo}/main/${repoPath}`;
+  const fetcher = env.FETCH_FN || fetch;
+  try {
+    const upstream = await fetcher(rawUrl, {
+      headers: { "User-Agent": "ohf2800.org-worker/1.0 (+https://ohf2800.org)" },
+    });
+    if (!upstream.ok) return null;
+    const ct = inferContentType(pathname) || "application/octet-stream";
+    const resp = withSecurityHeaders(
+      new Response(upstream.body, {
+        status: 200,
+        headers: {
+          "Content-Type": ct,
+          "Cache-Control": `public, max-age=3600, s-maxage=${FALLBACK_ASSET_TTL_SEC}`,
+        },
+      }),
+      pathname
+    );
+    if (cache && ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+    }
+    return resp;
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -159,6 +214,10 @@ export default {
     }
 
     const assetRes = await env.ASSETS.fetch(request);
+    if (assetRes.status === 404 && FALLBACK_ASSET_MAP.has(pathname)) {
+      const fb = await fetchFallbackAsset(pathname, env, ctx);
+      if (fb) return fb;
+    }
     return withSecurityHeaders(assetRes, pathname);
   },
 };

@@ -116,3 +116,33 @@ test("Bandplans: all 6 regional profiles exported with valid Wide & Narrow prese
     assert.ok(p.calling.some((c) => c.mode === "narrow"));
   }
 });
+
+test("Fallback asset handler: serves allowlisted images/sandbox with proper MIME & CSP and rejects unknown paths", async () => {
+  const env = createEnv({
+    ASSETS: {
+      async fetch() {
+        return new Response("Not Found", { status: 404 });
+      },
+    },
+    FETCH_FN: async (url) => {
+      assert.match(String(url), /^https:\/\/raw\.githubusercontent\.com\/NT7S\/ohf2800-org\/main\/public\//);
+      if (String(url).endsWith("sandbox/index.html")) {
+        return new Response("<html><body>SANDBOX</body></html>", { status: 200 });
+      }
+      return new Response(new Uint8Array([82, 73, 70, 70]), { status: 200 });
+    },
+  });
+
+  const img = await worker.fetch(new Request("https://ohf2800.org/images/gui-overview.webp"), env);
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get("Content-Type"), "image/webp");
+  assert.equal(img.headers.get("X-Content-Type-Options"), "nosniff");
+
+  const sb = await worker.fetch(new Request("https://ohf2800.org/sandbox/"), env);
+  assert.equal(sb.status, 200);
+  assert.equal(sb.headers.get("Content-Type"), "text/html; charset=utf-8");
+  assert.match(sb.headers.get("Content-Security-Policy"), /https:\/\/www\.gstatic\.com/);
+
+  const miss = await worker.fetch(new Request("https://ohf2800.org/images/../../etc/passwd"), env);
+  assert.equal(miss.status, 404);
+});
