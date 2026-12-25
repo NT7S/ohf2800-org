@@ -101,6 +101,41 @@ test("Release selector: skips drafts and preview-* tags and classifies all 5 pla
   assert.equal(body.source, "fallback");
   assert.equal(body.tag, FALLBACK_RELEASE.tag_name);
 
+  // When api.github.com is rate-limited (403), Worker falls back to github.com releases.atom + expanded_assets
+  const atomEnv = createEnv({
+    FETCH_FN: async (url) => {
+      const s = String(url);
+      if (s.includes("api.github.com")) {
+        return new Response('{"message":"API rate limit exceeded"}', { status: 403 });
+      }
+      if (s.endsWith("/releases.atom")) {
+        return new Response(
+          `<feed><entry><title>preview</title><updated>2026-12-25T00:00:00Z</updated><link href="https://github.com/NT7S/open-hf-2800/releases/tag/preview-0.6.2-1"/></entry>` +
+            `<entry><title>open-hf-2800 v0.6.1-beta.9</title><updated>2026-12-25T01:00:00Z</updated><link href="https://github.com/NT7S/open-hf-2800/releases/tag/v0.6.1-beta.9"/></entry></feed>`,
+          { status: 200 }
+        );
+      }
+      if (s.includes("/releases/expanded_assets/v0.6.1-beta.9")) {
+        return new Response(
+          `<a href="/NT7S/open-hf-2800/releases/download/v0.6.1-beta.9/open-hf-2800-0.6.1-beta.9-windows-x64-setup.exe">win</a>` +
+            `<a href="/NT7S/open-hf-2800/releases/download/v0.6.1-beta.9/open-hf-2800-0.6.1-beta.9-linux-x86_64.deb">deb</a>` +
+            `<a href="/NT7S/open-hf-2800/releases/download/v0.6.1-beta.9/SHA256SUMS.txt">sums</a>`,
+          { status: 200 }
+        );
+      }
+      return new Response("not found", { status: 404 });
+    },
+  });
+  const webRes = await worker.fetch(new Request("https://ohf2800.org/api/latest-release"), atomEnv);
+  assert.equal(webRes.status, 200);
+  const webBody = await webRes.json();
+  assert.equal(webBody.ok, true);
+  assert.equal(webBody.source, "github-web");
+  assert.equal(webBody.tag, "v0.6.1-beta.9");
+  assert.equal(webBody.platforms.windows.length, 1);
+  assert.equal(webBody.platforms.linux_x86_64.length, 1);
+  assert.equal(webBody.sha256.name, "SHA256SUMS.txt");
+
   // Method check
   const postRes = await worker.fetch(new Request("https://ohf2800.org/api/latest-release", { method: "POST" }), failEnv);
   assert.equal(postRes.status, 405);

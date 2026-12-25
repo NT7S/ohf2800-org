@@ -4,27 +4,27 @@
  */
 
 export const FALLBACK_RELEASE = {
-  tag_name: "v0.6.1-beta.6",
-  name: "open-hf-2800 v0.6.1-beta.6",
-  published_at: "2026-12-24T06:08:32Z",
+  tag_name: "v0.6.1-beta.8",
+  name: "open-hf-2800 v0.6.1-beta.8",
+  published_at: "2026-12-24T20:17:58Z",
   prerelease: true,
-  html_url: "https://github.com/NT7S/open-hf-2800/releases/tag/v0.6.1-beta.6",
+  html_url: "https://github.com/NT7S/open-hf-2800/releases/tag/v0.6.1-beta.8",
   assets: [
-    { name: "open-hf-2800-0.6.1-beta.6-windows-x64-setup.exe", size: 13572510, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-windows-x64-setup.exe" },
-    { name: "open-hf-2800-0.6.1-beta.6-windows-x64-portable.zip", size: 19714177, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-windows-x64-portable.zip" },
-    { name: "open-hf-2800-0.6.1-beta.6-windows-x64-sdk.zip", size: 14230780, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-windows-x64-sdk.zip" },
-    { name: "open-hf-2800-0.6.1-beta.6-linux-x86_64.deb", size: 14778452, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-linux-x86_64.deb" },
-    { name: "Open-HF-2800-0.6.1-beta.6-x86_64.AppImage", size: 19900920, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/Open-HF-2800-0.6.1-beta.6-x86_64.AppImage" },
-    { name: "open-hf-2800-0.6.1-beta.6-linux-x86_64.tar.gz", size: 20774489, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-linux-x86_64.tar.gz" },
-    { name: "open-hf-2800-0.6.1-beta.6-linux-x86_64-sdk.tar.gz", size: 14179430, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-linux-x86_64-sdk.tar.gz" },
-    { name: "open-hf-2800-0.6.1beta6-1-x86_64.pkg.tar.zst", size: 17496110, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1beta6-1-x86_64.pkg.tar.zst" },
-    { name: "open-hf-2800-0.6.1-beta.6-linux-arm64.deb", size: 13965042, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-linux-arm64.deb" },
-    { name: "open-hf-2800-0.6.1-beta.6-linux-arm64.tar.gz", size: 20007496, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-linux-arm64.tar.gz" },
-    { name: "open-hf-2800-0.6.1-beta.6-linux-arm64-sdk.tar.gz", size: 13143149, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-linux-arm64-sdk.tar.gz" },
-    { name: "open-hf-2800-0.6.1-beta.6-macos-arm64.dmg", size: 19486259, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-macos-arm64.dmg" },
-    { name: "open-hf-2800-0.6.1-beta.6-macos-arm64.tar.gz", size: 16387352, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-macos-arm64.tar.gz" },
-    { name: "open-hf-2800-0.6.1-beta.6-macos-arm64-sdk.tar.gz", size: 12211858, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/open-hf-2800-0.6.1-beta.6-macos-arm64-sdk.tar.gz" },
-    { name: "SHA256SUMS.txt", size: 1570, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.6/SHA256SUMS.txt" },
+    { name: "open-hf-2800-0.6.1-beta.8-windows-x64-setup.exe", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-windows-x64-setup.exe" },
+    { name: "open-hf-2800-0.6.1-beta.8-windows-x64-portable.zip", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-windows-x64-portable.zip" },
+    { name: "open-hf-2800-0.6.1-beta.8-windows-x64-sdk.zip", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-windows-x64-sdk.zip" },
+    { name: "open-hf-2800-0.6.1-beta.8-linux-x86_64.deb", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-linux-x86_64.deb" },
+    { name: "Open-HF-2800-0.6.1-beta.8-x86_64.AppImage", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/Open-HF-2800-0.6.1-beta.8-x86_64.AppImage" },
+    { name: "open-hf-2800-0.6.1-beta.8-linux-x86_64.tar.gz", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-linux-x86_64.tar.gz" },
+    { name: "open-hf-2800-0.6.1-beta.8-linux-x86_64-sdk.tar.gz", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-linux-x86_64-sdk.tar.gz" },
+    { name: "open-hf-2800-0.6.1beta8-1-x86_64.pkg.tar.zst", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1beta8-1-x86_64.pkg.tar.zst" },
+    { name: "open-hf-2800-0.6.1-beta.8-linux-arm64.deb", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-linux-arm64.deb" },
+    { name: "open-hf-2800-0.6.1-beta.8-linux-arm64.tar.gz", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-linux-arm64.tar.gz" },
+    { name: "open-hf-2800-0.6.1-beta.8-linux-arm64-sdk.tar.gz", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-linux-arm64-sdk.tar.gz" },
+    { name: "open-hf-2800-0.6.1-beta.8-macos-arm64.dmg", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-macos-arm64.dmg" },
+    { name: "open-hf-2800-0.6.1-beta.8-macos-arm64.tar.gz", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-macos-arm64.tar.gz" },
+    { name: "open-hf-2800-0.6.1-beta.8-macos-arm64-sdk.tar.gz", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/open-hf-2800-0.6.1-beta.8-macos-arm64-sdk.tar.gz" },
+    { name: "SHA256SUMS.txt", size: 0, browser_download_url: "https://github.com/NT7S/open-hf-2800/releases/download/v0.6.1-beta.8/SHA256SUMS.txt" },
   ],
 };
 
@@ -40,6 +40,71 @@ export function selectLatestPublicRelease(releases) {
     return r;
   }
   return null;
+}
+
+/**
+ * Parse GitHub's public releases.atom feed (immune to shared-IP api.github.com 60/hr limits)
+ * into minimal release objects compatible with selectLatestPublicRelease().
+ */
+export function parseReleasesAtom(xml, repo = "NT7S/open-hf-2800") {
+  if (typeof xml !== "string" || !xml) return [];
+  const entries = [];
+  const entryRe = /<entry>([\s\S]*?)<\/entry>/g;
+  let m;
+  while ((m = entryRe.exec(xml)) !== null) {
+    const block = m[1];
+    const tagMatch = block.match(/\/releases\/tag\/([^"'<\s]+)/);
+    if (!tagMatch) continue;
+    let tag;
+    try {
+      tag = decodeURIComponent(tagMatch[1]);
+    } catch {
+      tag = tagMatch[1];
+    }
+    const updMatch = block.match(/<updated>([^<]+)<\/updated>/);
+    const titleMatch = block.match(/<title>([^<]+)<\/title>/);
+    entries.push({
+      tag_name: tag,
+      name: titleMatch ? titleMatch[1].trim() : `open-hf-2800 ${tag}`,
+      published_at: updMatch ? updMatch[1].trim() : null,
+      draft: false,
+      prerelease: /-(alpha|beta|rc)/i.test(tag),
+      html_url: `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`,
+      assets: [],
+    });
+  }
+  return entries;
+}
+
+/**
+ * Parse GitHub's expanded_assets/<tag> HTML fragment into asset entries with download URLs.
+ */
+export function parseExpandedAssetsHtml(html, repo = "NT7S/open-hf-2800") {
+  if (typeof html !== "string" || !html) return [];
+  const escapedRepo = repo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const hrefRe = new RegExp(`href="(/${escapedRepo}/releases/download/[^"]+)"`, "g");
+  const seen = new Set();
+  const assets = [];
+  let m;
+  while ((m = hrefRe.exec(html)) !== null) {
+    const relPath = m[1];
+    if (seen.has(relPath)) continue;
+    seen.add(relPath);
+    const rawName = relPath.split("/").pop() || "";
+    let name;
+    try {
+      name = decodeURIComponent(rawName);
+    } catch {
+      name = rawName;
+    }
+    if (!name) continue;
+    assets.push({
+      name,
+      size: 0,
+      browser_download_url: `https://github.com${relPath}`,
+    });
+  }
+  return assets;
 }
 
 function packAsset(a) {

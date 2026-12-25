@@ -8,7 +8,13 @@
  *   GET /*                   — Static assets + SPA route fallback (/download, /frequencies, /specs, /docs)
  */
 
-import { FALLBACK_RELEASE, formatReleasePayload, selectLatestPublicRelease } from "./release.js";
+import {
+  FALLBACK_RELEASE,
+  formatReleasePayload,
+  parseExpandedAssetsHtml,
+  parseReleasesAtom,
+  selectLatestPublicRelease,
+} from "./release.js";
 
 const RELEASE_CACHE_TTL_SEC = 600; // 10 minutes
 const FALLBACK_ASSET_TTL_SEC = 86400; // 24 hours edge cache
@@ -89,44 +95,88 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
   });
 }
 
+async function fetchWithTimeout(fetcher, url, opts = {}, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetcher(url, { ...opts, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchLatestReleaseViaWeb(repo, fetcher) {
+  const headers = {
+    "User-Agent": "ohf2800.org-worker/1.0 (+https://ohf2800.org)",
+    Accept: "application/atom+xml, text/html;q=0.9",
+  };
+  const atomRes = await fetchWithTimeout(
+    fetcher,
+    `https://github.com/${repo}/releases.atom`,
+    { headers }
+  );
+  if (!atomRes.ok) return null;
+  const atomXml = await atomRes.text();
+  const chosen = selectLatestPublicRelease(parseReleasesAtom(atomXml, repo));
+  if (!chosen) return null;
+
+  const assetsRes = await fetchWithTimeout(
+    fetcher,
+    `https://github.com/${repo}/releases/expanded_assets/${encodeURIComponent(chosen.tag_name)}`,
+    { headers }
+  );
+  if (!assetsRes.ok) return null;
+  const assetsHtml = await assetsRes.text();
+  const assets = parseExpandedAssetsHtml(assetsHtml, repo);
+  if (assets.length === 0) return null;
+  chosen.assets = assets;
+  return formatReleasePayload(chosen, "github-web");
+}
+
 async function fetchLatestRelease(env, fetcher = fetch) {
   const repo = env.GITHUB_REPO || "NT7S/open-hf-2800";
   const apiUrl = `https://api.github.com/repos/${repo}/releases?per_page=10`;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-    const res = await fetcher(apiUrl, {
-      headers: {
-        "User-Agent": "ohf2800.org-worker/1.0 (+https://ohf2800.org)",
-        Accept: "application/vnd.github+json",
-      },
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!res.ok) {
-      return formatReleasePayload(FALLBACK_RELEASE, "fallback");
-    }
-    const list = await res.json();
-    const chosen = selectLatestPublicRelease(list);
-    if (!chosen) {
-      return formatReleasePayload(FALLBACK_RELEASE, "fallback");
-    }
-    return formatReleasePayload(chosen, "github");
-  } catch {
-    return formatReleasePayload(FALLBACK_RELEASE, "fallback");
+  const apiHeaders = {
+    "User-Agent": "ohf2800.org-worker/1.0 (+https://ohf2800.org)",
+    Accept: "application/vnd.github+json",
+  };
+  if (env.GITHUB_TOKEN) {
+    apiHeaders.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
   }
+
+  try {
+    const res = await fetchWithTimeout(fetcher, apiUrl, { headers: apiHeaders });
+    if (res.ok) {
+      const list = await res.json();
+      const chosen = selectLatestPublicRelease(list);
+      if (chosen) {
+        return formatReleasePayload(chosen, "github");
+      }
+    }
+  } catch {
+    // Fall through to github.com Atom/expanded_assets lookup (avoids shared-IP 60/hr API rate limits)
+  }
+
+  try {
+    const webPayload = await fetchLatestReleaseViaWeb(repo, fetcher);
+    if (webPayload) return webPayload;
+  } catch {
+    // Fall through to static fallback snapshot
+  }
+
+  return formatReleasePayload(FALLBACK_RELEASE, "fallback");
 }
 
 async function handleLatestRelease(request, env, ctx) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const cacheKey = new Request("https://ohf2800.org/api/latest-release?v=1");
+  const cacheKey = new Request("https://ohf2800.org/api/latest-release?v=2");
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
   }
 
   const payload = await fetchLatestRelease(env, env.FETCH_FN || fetch);
-  const ttl = payload.source === "github" ? RELEASE_CACHE_TTL_SEC : 60;
+  const ttl = payload.source === "fallback" ? 60 : RELEASE_CACHE_TTL_SEC;
   const response = jsonResponse(payload, 200, {
     "Cache-Control": `public, max-age=${ttl}, s-maxage=${ttl}`,
   });
