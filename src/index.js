@@ -8,13 +8,7 @@
  *   GET /*                   — Static assets + SPA route fallback (/download, /frequencies, /specs, /docs)
  */
 
-import {
-  FALLBACK_RELEASE,
-  formatReleasePayload,
-  parseExpandedAssetsHtml,
-  parseReleasesAtom,
-  selectLatestPublicRelease,
-} from "./release.js";
+import { FALLBACK_RELEASE, formatReleasePayload, selectLatestPublicRelease } from "./release.js";
 
 const RELEASE_CACHE_TTL_SEC = 600; // 10 minutes
 const FALLBACK_ASSET_TTL_SEC = 86400; // 24 hours edge cache
@@ -72,7 +66,7 @@ function withSecurityHeaders(response, pathname) {
       "Content-Security-Policy",
       isSandbox
         ? "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; base-uri 'self'; form-action 'self'"
-        : "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ohfd.org; base-uri 'self'; form-action 'self'"
+        : "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ohfd.org https://api.github.com; base-uri 'self'; form-action 'self'"
     );
   }
 
@@ -105,34 +99,6 @@ async function fetchWithTimeout(fetcher, url, opts = {}, timeoutMs = 4500) {
   }
 }
 
-async function fetchLatestReleaseViaWeb(repo, fetcher) {
-  const headers = {
-    "User-Agent": "ohf2800.org-worker/1.0 (+https://ohf2800.org)",
-    Accept: "application/atom+xml, text/html;q=0.9",
-  };
-  const atomRes = await fetchWithTimeout(
-    fetcher,
-    `https://github.com/${repo}/releases.atom`,
-    { headers }
-  );
-  if (!atomRes.ok) return null;
-  const atomXml = await atomRes.text();
-  const chosen = selectLatestPublicRelease(parseReleasesAtom(atomXml, repo));
-  if (!chosen) return null;
-
-  const assetsRes = await fetchWithTimeout(
-    fetcher,
-    `https://github.com/${repo}/releases/expanded_assets/${encodeURIComponent(chosen.tag_name)}`,
-    { headers }
-  );
-  if (!assetsRes.ok) return null;
-  const assetsHtml = await assetsRes.text();
-  const assets = parseExpandedAssetsHtml(assetsHtml, repo);
-  if (assets.length === 0) return null;
-  chosen.assets = assets;
-  return formatReleasePayload(chosen, "github-web");
-}
-
 async function fetchLatestRelease(env, fetcher = fetch) {
   const repo = env.GITHUB_REPO || "NT7S/open-hf-2800";
   const apiUrl = `https://api.github.com/repos/${repo}/releases?per_page=10`;
@@ -145,7 +111,7 @@ async function fetchLatestRelease(env, fetcher = fetch) {
   }
 
   try {
-    const res = await fetchWithTimeout(fetcher, apiUrl, { headers: apiHeaders });
+    const res = await fetchWithTimeout(fetcher, apiUrl, { headers: apiHeaders }, 3500);
     if (res.ok) {
       const list = await res.json();
       const chosen = selectLatestPublicRelease(list);
@@ -154,14 +120,7 @@ async function fetchLatestRelease(env, fetcher = fetch) {
       }
     }
   } catch {
-    // Fall through to github.com Atom/expanded_assets lookup (avoids shared-IP 60/hr API rate limits)
-  }
-
-  try {
-    const webPayload = await fetchLatestReleaseViaWeb(repo, fetcher);
-    if (webPayload) return webPayload;
-  } catch {
-    // Fall through to static fallback snapshot
+    // Fall through to static fallback; browser client also queries api.github.com directly
   }
 
   return formatReleasePayload(FALLBACK_RELEASE, "fallback");
@@ -169,7 +128,7 @@ async function fetchLatestRelease(env, fetcher = fetch) {
 
 async function handleLatestRelease(request, env, ctx) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const cacheKey = new Request("https://ohf2800.org/api/latest-release?v=2");
+  const cacheKey = new Request("https://ohf2800.org/api/latest-release?v=4");
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;

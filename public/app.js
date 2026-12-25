@@ -332,16 +332,111 @@ function renderDownloads() {
   }
 }
 
+const GH_RELEASE_CACHE_KEY = "ohf2800_gh_release_v1";
+const GH_RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
+
+function formatGithubReleaseClient(rel) {
+  const assets = Array.isArray(rel?.assets) ? rel.assets : [];
+  const find = (re) => {
+    const m = assets.find((a) => re.test(a.name || ""));
+    return m ? { name: m.name, size: Number(m.size) || 0, url: m.browser_download_url } : null;
+  };
+  return {
+    ok: true,
+    source: "github-client",
+    tag: rel.tag_name,
+    name: rel.name || `open-hf-2800 ${rel.tag_name}`,
+    published_at: rel.published_at || null,
+    prerelease: Boolean(rel.prerelease),
+    url: rel.html_url || `https://github.com/NT7S/open-hf-2800/releases/tag/${rel.tag_name}`,
+    platforms: {
+      windows: [
+        { label: "Windows x64 Installer (.exe)", recommended: true, asset: find(/windows-x64-setup\.exe$/i) },
+        { label: "Windows x64 Portable (.zip)", recommended: false, asset: find(/windows-x64-portable\.zip$/i) },
+      ].filter((x) => x.asset),
+      linux_x86_64: [
+        { label: "Debian / Ubuntu x86_64 (.deb)", recommended: true, asset: find(/linux-x86_64\.deb$/i) },
+        { label: "Portable AppImage (x86_64)", recommended: false, asset: find(/x86_64\.AppImage$/i) },
+        { label: "Linux x86_64 Tarball (.tar.gz)", recommended: false, asset: find(/linux-x86_64\.tar\.gz$/i) },
+      ].filter((x) => x.asset),
+      arch: [
+        { label: "Arch / Omarchy x86_64 (.pkg.tar.zst)", recommended: true, asset: find(/\.pkg\.tar\.zst$/i) },
+      ].filter((x) => x.asset),
+      linux_arm64: [
+        { label: "Raspberry Pi / ARM64 (.deb)", recommended: true, asset: find(/linux-arm64\.deb$/i) },
+        { label: "Linux ARM64 Tarball (.tar.gz)", recommended: false, asset: find(/linux-arm64\.tar\.gz$/i) },
+      ].filter((x) => x.asset),
+      macos: [
+        { label: "macOS Apple Silicon (.dmg)", recommended: true, asset: find(/macos-arm64\.dmg$/i) },
+        { label: "macOS Apple Silicon (.tar.gz)", recommended: false, asset: find(/macos-arm64\.tar\.gz$/i) },
+      ].filter((x) => x.asset),
+    },
+    sdks: [
+      { label: "Linux x86_64 C SDK (.tar.gz)", asset: find(/linux-x86_64-sdk\.tar\.gz$/i) },
+      { label: "Linux ARM64 C SDK (.tar.gz)", asset: find(/linux-arm64-sdk\.tar\.gz$/i) },
+      { label: "macOS ARM64 C SDK (.tar.gz)", asset: find(/macos-arm64-sdk\.tar\.gz$/i) },
+      { label: "Windows x64 C SDK (.zip)", asset: find(/windows-x64-sdk\.zip$/i) },
+    ].filter((x) => x.asset),
+    sha256: find(/^SHA256SUMS\.txt$/),
+  };
+}
+
+async function loadReleaseFromGithubDirect() {
+  try {
+    const cachedRaw = sessionStorage.getItem(GH_RELEASE_CACHE_KEY);
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw);
+      if (cached && cached.ts && Date.now() - cached.ts < GH_RELEASE_CACHE_TTL_MS && cached.data?.tag) {
+        return cached.data;
+      }
+    }
+  } catch {
+    // Ignore storage errors (private browsing, etc.)
+  }
+
+  try {
+    const res = await fetch("https://api.github.com/repos/NT7S/open-hf-2800/releases?per_page=10", {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!res.ok) return null;
+    const list = await res.json();
+    if (!Array.isArray(list)) return null;
+    const chosen = list.find((r) => r && !r.draft && r.tag_name && !String(r.tag_name).startsWith("preview-"));
+    if (!chosen) return null;
+    const formatted = formatGithubReleaseClient(chosen);
+    try {
+      sessionStorage.setItem(GH_RELEASE_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: formatted }));
+    } catch {
+      // Ignore storage quota errors
+    }
+    return formatted;
+  } catch {
+    return null;
+  }
+}
+
 async function loadLatestRelease() {
+  let edgeData = null;
   try {
     const res = await fetch("/api/latest-release");
     const data = await res.json();
     if (data && data.ok) {
+      edgeData = data;
       state.release = data;
       renderDownloads();
     }
   } catch {
-    // Keep default links pointing to GitHub Releases
+    // Fall through to direct GitHub client lookup
+  }
+
+  // If the edge Worker hit Cloudflare's shared-IP GitHub API rate limit, query api.github.com
+  // directly from the visitor's own browser IP (60 req/hr per visitor, cached 10m in sessionStorage).
+  if (!edgeData || edgeData.source !== "github") {
+    const live = await loadReleaseFromGithubDirect();
+    if (live) {
+      state.release = live;
+      renderDownloads();
+    }
   }
 }
 
